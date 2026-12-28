@@ -25,3 +25,6 @@ runs:
           exit 1
         fi
         echo "Verified Pass: W3C WCAG 2.2 Level AA, US Section 508 & EU EN 301 549."
+branding:
+  icon: 'check-circle'
+  color: 'blue'
