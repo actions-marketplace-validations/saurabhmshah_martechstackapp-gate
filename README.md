@@ -1,6 +1,6 @@
 # MartechStackApp Accessibility Gate
 
-Stateless, zero-retention CI/CD pre-deploy gate for **W3C WCAG 2.2 Level AA**, **US Section 508**, and **EU EN 301 549** powered by [martechstackapp.com](https://martechstackapp.com).
+Stateless, zero-retention CI/CD pre-deploy gate for **W3C WCAG 2.2 Level AA**, **US Section 508**, and **EU EN 301 549** powered by [martechstackapp.com].
 
 ## Usage
 
@@ -16,7 +16,7 @@ jobs:
         uses: saurabhmshah/martechstackapp-gate@main
         with:
           url: 'https://your-app.com'
-          api_key: \${{ secrets.MARTECHSTACKAPP_API_KEY }}
+          api_key: ${{ secrets.MARTECHSTACKAPP_API_KEY }}
 ```
 
-Get your stateless CI/CD API key at [martechstackapp.com](https://martechstackapp.com) (30-day 100% no-questions-asked refund guarantee).
+Get your stateless CI/CD API key at [martechstackapp.com] (30-day 100% no-questions-asked refund guarantee).
