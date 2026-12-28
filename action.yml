@@ -14,7 +14,7 @@ runs:
     - name: Run Stateless WCAG 2.2 AA & Section 508 Gate
       shell: bash
       run: |
-        RESPONSE=$(curl -s -X POST "https://martechstackapp.com" \
+        RESPONSE=$(curl -s -X POST "https://martechstackapp.com/api/scan" \
           -H "Content-Type: application/json" \
           -H "Authorization: Bearer ${{ inputs.api_key }}" \
           -d "{\"url\": \"${{ inputs.url }}\"}")
