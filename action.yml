@@ -1,0 +1,27 @@
+name: 'MartechStackApp Accessibility Gate'
+description: 'Stateless W3C WCAG 2.2 Level AA, US Section 508, and EU EN 301 549 CI/CD Pre-Deploy Gate'
+author: 'martechstackapp.com'
+inputs:
+  url:
+    description: 'Target staging or preview URL to audit'
+    required: true
+  api_key:
+    description: 'Stateless CI/CD API Key (msa_live_...) from martechstackapp.com'
+    required: true
+runs:
+  using: 'composite'
+  steps:
+    - name: Run Stateless WCAG 2.2 AA & Section 508 Gate
+      shell: bash
+      run: |
+        RESPONSE=$(curl -s -X POST "https://martechstackapp.com" \
+          -H "Content-Type: application/json" \
+          -H "Authorization: Bearer ${{ inputs.api_key }}" \
+          -d "{\"url\": \"${{ inputs.url }}\"}")
+        echo "$RESPONSE"
+        STATUS=$(echo "$RESPONSE" | jq -r '.status')
+        if [ "$STATUS" != "PASS" ]; then
+          echo "::error::Accessibility Gate Failed — WCAG 2.2 AA / Section 508 barriers detected."
+          exit 1
+        fi
+        echo "Verified Pass: W3C WCAG 2.2 Level AA, US Section 508 & EU EN 301 549."
