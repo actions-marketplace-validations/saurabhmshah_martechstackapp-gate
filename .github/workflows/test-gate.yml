@@ -1,0 +1,12 @@
+name: Test Accessibility Gate
+on: [workflow_dispatch]
+
+jobs:
+  wcag-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify WCAG 2.2 AA & Section 508 Compliance
+        uses: saurabhmshah/martechstackapp-gate@main
+        with:
+          url: 'https://martechstackapp.com'
+          api_key: ${{ secrets.MARTECHSTACKAPP_API_KEY }}
