@@ -24,7 +24,7 @@ runs:
     - id: audit
       shell: bash
       run: |
-        RESPONSE=$(curl -sS -L --post301 --post302 --post303 -X POST "https://www.martechstackapp.com" \
+        RESPONSE=$(curl -sS -L --post301 --post302 --post303 -X POST "https://www.martechstackapp.com/api/scan" \
           -H "Authorization: Bearer ${{ inputs.api_key }}" \
           -H "Content-Type: application/json" \
           -d "{\"url\": \"${{ inputs.url }}\"}")
