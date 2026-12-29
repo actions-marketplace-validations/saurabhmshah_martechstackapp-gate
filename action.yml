@@ -1,30 +1,49 @@
 name: 'MartechStackApp Accessibility Gate'
-description: 'Stateless W3C WCAG 2.2 Level AA, US Section 508, and EU EN 301 549 CI/CD Pre-Deploy Gate'
-author: 'martechstackapp.com'
-inputs:
-  url:
-    description: 'Target staging or preview URL to audit'
-    required: true
-  api_key:
-    description: 'Stateless CI/CD API Key (msa_live_...) from martechstackapp.com'
-    required: true
-runs:
-  using: 'composite'
-  steps:
-    - name: Run Stateless WCAG 2.2 AA & Section 508 Gate
-      shell: bash
-      run: |
-        RESPONSE=$(curl -s -X POST "https://martechstackapp.com/api/scan" \
-          -H "Content-Type: application/json" \
-          -H "Authorization: Bearer ${{ inputs.api_key }}" \
-          -d "{\"url\": \"${{ inputs.url }}\"}")
-        echo "$RESPONSE"
-        STATUS=$(echo "$RESPONSE" | jq -r '.status')
-        if [ "$STATUS" != "PASS" ]; then
-          echo "::error::Accessibility Gate Failed — WCAG 2.2 AA / Section 508 barriers detected."
-          exit 1
-        fi
-        echo "Verified Pass: W3C WCAG 2.2 Level AA, US Section 508 & EU EN 301 549."
+description: 'Stateless, zero-retention CI/CD pre-deploy gate for W3C WCAG 2.2 Level AA, US Section 508, and EU EN 301 549 compliance.'
+author: 'saurabhmshah'
 branding:
   icon: 'check-circle'
   color: 'blue'
+inputs:
+  url:
+    description: 'Public staging, preview, or production URL to audit'
+    required: true
+  api_key:
+    description: 'Stateless CI/CD API key issued by martechstackapp.com'
+    required: true
+outputs:
+  score:
+    description: 'Accessibility conformance score (0-100)'
+    value: ${{ steps.audit.outputs.score }}
+  status:
+    description: 'Audit pass/fail status (PASS or FAIL)'
+    value: ${{ steps.audit.outputs.status }}
+runs:
+  using: 'composite'
+  steps:
+    - id: audit
+      shell: bash
+      run: |
+        RESPONSE=$(curl -sS -L --post301 --post302 --post303 -X POST "https://www.martechstackapp.com" \
+          -H "Authorization: Bearer ${{ inputs.api_key }}" \
+          -H "Content-Type: application/json" \
+          -d "{\"url\": \"${{ inputs.url }}\"}")
+
+        ERROR=$(echo "$RESPONSE" | jq -r '.error // empty')
+        if [ -n "$ERROR" ]; then
+          echo "::error::MartechStackApp Gate Error: $ERROR"
+          exit 1
+        fi
+
+        STATUS=$(echo "$RESPONSE" | jq -r '.status')
+        SCORE=$(echo "$RESPONSE" | jq -r '.score')
+        SUMMARY=$(echo "$RESPONSE" | jq -r '.summary')
+
+        echo "score=$SCORE" >> $GITHUB_OUTPUT
+        echo "status=$STATUS" >> $GITHUB_OUTPUT
+        echo "MartechStackApp Audit Result: $STATUS ($SCORE/100) — $SUMMARY"
+
+        if [ "$STATUS" != "PASS" ]; then
+          echo "::error::Accessibility gate failed ($SCORE/100): $SUMMARY"
+          exit 1
+        fi
